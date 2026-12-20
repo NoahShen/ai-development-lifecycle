@@ -4,9 +4,9 @@
 
 - 当前状态：**文档候选版本**。
 - 本轮优先事项：文档完整性、项目名统一、仓库整理和首次 GitHub 推送；校验器增强与测试扩充按所有者要求暂缓。
-- 本轮实际完成：35 份 Markdown 的文档级检查，12 张 Mermaid 图的真实浏览器解析与渲染。
-- 本轮未完成：当前版本完整自动化测试、当前版本初始化深度验证、独立 Reviewer 审查、各类项目实战有效性。
-- 不得推断：文档检查或 CI 通过不等于独立审查通过；历史测试通过不等于当前版本测试通过。
+- 本轮实际完成：35 份 Markdown 的文档级检查，12 张 Mermaid 图的真实浏览器解析与渲染，以及首次 GitHub Actions 中的单元测试和工作区初始化冒烟。
+- 本轮未完成：当前版本本机完整测试复跑、更深入的工作区场景验证、独立 Reviewer 审查、各类项目实战有效性。
+- 不得推断：文档检查或 CI 通过不等于独立审查通过；历史测试结果不能替代当前版本的实际 CI 结果。
 
 ## 1. 文档检查：PASSED_LOCAL
 
@@ -59,24 +59,35 @@ Summary: 12/12 parsed and rendered; failures=0
 
 本轮未单独执行当前版本的 Python 编译、lint 或类型检查。文档 frontmatter 与 JSON 编辑时的工具语法检查不能扩大解释为整个工具包静态检查通过。
 
-## 4. 自动化测试：NOT_RUN（当前版本）
+## 4. 自动化测试：PASSED_TARGET（首次 CI）；NOT_RUN（本机当前版本）
 
-按所有者最新要求，本轮先完成文档和 GitHub 推送，未在当前最终文档基线上重新运行：
+按所有者最新要求，本轮先完成文档和 GitHub 推送，未在当前最终文档基线上单独进行本机复跑。首次推送后的 GitHub Actions 已实际执行：
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-因此本文件不声称当前版本 14 项或任何数量的测试已经通过。首次推送后的 GitHub Actions 结果单独核对，不能用其代替独立审查。
+真实 API 结果：运行 `50613408616`、commit `7f47706e251429f9dc331a4dc9bd8fce9d2819f6`，`Run unit tests` 步骤为 `completed / success`，因此该命令在此次 CI 中以退出码 0 完成。原始日志下载返回 HTTP 403，未能读取测试数量，故不声称当前版本具体为 14 项或其他数量。CI 结果不能代替独立审查。
 
-## 5. 真实运行与工作区初始化：NOT_RUN（当前版本）
+## 5. 真实运行与工作区初始化：PASSED_TARGET（首次 CI 冒烟）
 
-本轮未重新执行当前版本的临时工作区初始化和初始化后校验。新增模板、目录和路径需要后续实际运行验证，不能仅因文件存在就宣称初始化成功。
+GitHub Actions 运行 `50613408616` 的 `Check generated workspace` 步骤为 `completed / success`。该步骤实际执行工作流中的：
 
-## 6. 目标环境验证：NOT_RUN（首次推送前）
+```bash
+python3 scripts/init_workspace.py "$RUNNER_TEMP/ai-development-lifecycle-smoke"
+python3 "$RUNNER_TEMP/ai-development-lifecycle-smoke/scripts/validate_workspace.py" "$RUNNER_TEMP/ai-development-lifecycle-smoke"
+```
 
-- GitHub 远端 SSH 只读探测：已执行 `git ls-remote git@github.com:NoahShen/ai-development-lifecycle.git`，退出码 0，无远端引用输出；这只证明当时可访问空仓库。
-- GitHub Actions：首次推送前尚未运行，结果待核对。
+这证明首次提交中的非覆盖初始化和初始化后结构校验在 GitHub Ubuntu runner 上完成。原始日志下载返回 HTTP 403，未读取生成文件数或 Markdown/Mermaid 数量；本机当前版本未单独复跑，更深入的场景仍待验证。
+
+## 6. 目标环境验证：PASSED_TARGET（首次 GitHub Actions）
+
+- GitHub 远端 SSH 推送前探测：`git ls-remote` 退出码 0，当时无远端引用；推送后本地与远端 `main` 均为 `7f47706e251429f9dc331a4dc9bd8fce9d2819f6`。
+- GitHub Actions 运行：`50613408616`，名称 `validate`，状态 `completed`，结论 `success`，对应上述 commit。
+- 运行链接：https://github.com/NoahShen/ai-development-lifecycle/actions/runs/50613408616
+- Job：`156174692417 / unit-tests`，结论 `success`。
+- 已逐步核对成功：`Run unit tests`、`Check generated workspace`、`Check whitespace errors`。
+- 限制：原始日志下载为 HTTP 403，未读取各步骤完整 stdout；后续提交需要核对其自身 CI 运行。
 - 各类目标 Agent 产品中的 Skill 加载：未验证。
 - macOS / Windows：未验证。
 
@@ -111,8 +122,8 @@ python3 -m unittest discover -s tests -v
 
 ## 后续必须验证
 
-1. 当前版本的完整自动化测试、临时工作区初始化和初始化后校验。
+1. 当前版本的本机完整测试复跑，以及更多临时工作区场景和冲突/失败路径验证。
 2. 校验器是否需要落实任务完成与独立审查字段的确定性检查；未实现前不得声称脚本已强制这些门禁。
-3. 首次及后续 GitHub Actions 的真实运行结果和对应 commit SHA。
+3. 后续 GitHub Actions 的真实运行结果和对应 commit SHA；本次记录只覆盖运行 `50613408616`。
 4. 未参与实现的 Reviewer 完整审查，以及 P0/P1 修复后的定向复核。
 5. 至少一个真实项目中的裁剪有效性、Agent 可执行性和发布运维衔接。
