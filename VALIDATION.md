@@ -102,10 +102,11 @@ GENERATED_RULES=present
 
 限制：只验证当前初始化与结构校验路径；未验证冲突/失败路径之外的项目实战流程。
 
-## 6. 目标环境验证：待本轮推送后核对
+## 6. 目标环境验证：PASSED_TARGET（本轮提交）
 
-- 本轮最终 commit 尚未推送，GitHub Actions 尚无对应运行。
-- 此前运行 `50613408616` 和 `50613738916` 只对应早期提交，不作为本轮规则修改的证据。
+- GitHub Actions 运行 `50635624366`，对应 commit `556e5358776b509f466d1355d5647f0955df4fe1`，状态 `completed`、结论 `success`。
+- 运行链接：https://github.com/NoahShen/ai-development-lifecycle/actions/runs/50635624366
+- API 核对到 job `156244082554 / unit-tests` 结论为 `success`；`Run unit tests`、`Check generated workspace`、`Check whitespace errors` 三步均成功。
 - 各类目标 Agent 产品中的 Skill 加载：未验证。
 - macOS / Windows：未验证。
 
