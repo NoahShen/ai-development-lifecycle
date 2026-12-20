@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "project_name": "${PROJECT_NAME}",
+  "created_at": "${DATE}",
+  "required_documents": [],
+  "task_sections": [
+    "目标",
+    "非目标",
+    "上游依据",
+    "代码基线",
+    "允许修改",
+    "分支",
+    "验收",
+    "验证命令",
+    "实施交付",
+    "独立审查"
+  ],
+  "review_sections": [
+    "范围核对",
+    "规格映射",
+    "测试有效性",
+    "独立风险推演",
+    "实际验证",
+    "审查发现",
+    "定向复核",
+    "交付结论"
+  ],
+  "example_markers": [
+    "教学模拟",
+    "EXAMPLE_ONLY"
+  ],
+  "validation_statuses": [
+    "PASSED",
+    "FAILED",
+    "BLOCKED"
+  ]
+}
