@@ -9,7 +9,7 @@
 AI 可以很快生成代码，也能很快生成看似完整的文档、测试和审查结论。本规范用四类约束降低“看起来完成”的风险：
 
 - **阶段门禁**：上游规则没有明确，下游不得自行补全；设计完成不能直接跳发布。
-- **可执行开发链**：Principal 默认直接开发，Worker 只在确有并行收益时创建，Reviewer 独立检查实际 Diff、规格、测试有效性和证据。
+- **可执行开发链**：Principal 默认直接开发，Worker 只在确有并行收益时创建；任务按业务边界拆分并可跨会话恢复，Reviewer 先独立初审再核对实现者证据。
 - **证据链**：任务、代码、检查、审查、里程碑、产物、发布和运行结果可以互相追踪。
 - **风险裁剪**：小项目可以减少文档和仪式，但不能删除实际开发、独立审查和真实证据。
 
@@ -17,21 +17,21 @@ AI 可以很快生成代码，也能很快生成看似完整的文档、测试�
 
 1. **目标与设计**：项目一页纸 → 核心用例 → 架构与模块 → 分模块详细设计 → 核心 Entity → 表设计。
 2. **仓库与开发**：仓库基线 → 增量与任务契约 → 分支/工作区 → Principal 直接开发或 Worker 委派 → 整合与实现交付。
-3. **检查与审查**：最终候选 Diff 的确定性检查 → 独立 Reviewer 完整审查 → 修复 → 定向复核；无独立 Reviewer 时阻塞并升级人工。
-4. **验收与交付**：任务完成 → 里程碑代码验收说明 → 验收矩阵 → 可追溯构建产物 → CI/CD。
+3. **检查与审查**：最终候选 Diff 的确定性检查 → Reviewer 独立初审 → 证据核对与 Task Review → 修复与定向复核；无独立 Reviewer 时阻塞并升级人工。
+4. **验收与交付**：任务完成 → 适用 Integration Review → 里程碑代码验收说明 → 验收矩阵 → 可追溯构建产物 → CI/CD。
 5. **发布与运行**：发布与恢复路径 → 发布记录 → 运行手册 → 运维变更 → 事故复盘 → 退役。
 
 主入口和生命周期图见 [SKILL.md](SKILL.md)。
 
 ## 开发实现链在哪里
 
-- [增量、实现与独立审查规范](references/04-increments-implementation-review.md)：唯一开发协作流程权威，包含 Principal 输入/实施/检查/交付/整合、Worker 创建条件与文件边界、Reviewer 独立性与分级、阻塞升级和里程碑衔接。
+- [增量、实现与独立审查规范](references/04-increments-implementation-review.md)：唯一开发协作流程权威，包含任务跨会话恢复、Principal/Worker 职责、Reviewer 两阶段独立审查、Task/Integration Review、阻塞升级和里程碑衔接。
 - [仓库与 Agent 协作规范](references/03-repository-and-agent-collaboration.md)：目录、精简 `AGENTS.md`、角色提示词和交接物。
 - [任务契约](templates/task-contract.md)、[Worker 委派单](templates/worker-assignment.md)、[实现交付包](templates/implementation-handoff.md)、[独立审查证据](templates/review-evidence.md)：可直接填写的执行交接物。
 - [里程碑代码验收说明](templates/milestone-acceptance.md)、[验收矩阵](templates/acceptance-matrix.md)、[发布记录](templates/release-record.md)、[运行手册](templates/runbook.md)：从最终代码到发布运维的追溯。
 - 可复用角色提示词：[Principal](templates/principal-system-prompt.md)、[Worker](templates/worker-system-prompt.md)、[Reviewer](templates/reviewer-system-prompt.md)。
 
-协作文档融入自 Noah Shen《Agent 协作开发框架与规范 v2.0》（2026-12-17）及其三份独立角色提示词。本仓库不引用已被取代的归档流程规范。
+早期协作文档融入自 Noah Shen《Agent 协作开发框架与规范 v2.0》（2026-12-17）及其三份独立角色提示词。**现行 Agent 协作规范以本仓库为唯一权威来源**，知识库只保留本仓库入口，不维护第二份规范。
 
 ## 仓库内容
 

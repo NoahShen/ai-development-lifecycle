@@ -59,7 +59,7 @@ scripts/
 
 - [Principal](../templates/principal-system-prompt.md)：唯一开发负责人，默认直接开发，负责整合和交付。
 - [Worker](../templates/worker-system-prompt.md)：按需创建，只完成独立委派单元，不创建下级 Agent。
-- [Reviewer](../templates/reviewer-system-prompt.md)：未参与实现，在隔离上下文审查实际代码和证据。
+- [Reviewer](../templates/reviewer-system-prompt.md)：未参与实现，先独立初审设计与实际 Diff，再核对实现者证据；按风险承担 Task Review 或 Integration Review。
 
 提示词不包含项目名、任务实例、机器路径或 commit 占位。项目设计、代码基线、文件边界、验收和命令由任务契约或 Worker 委派单注入。流程权威只有[增量、实现与独立审查规范](04-increments-implementation-review.md)，不要在多个项目文件中各写一份。
 
@@ -88,12 +88,14 @@ Principal 的输入不是一句需求，而是目标、上游设计、代码基�
 
 创建 Worker 前必须填写独立接口、允许写文件、只读/禁写边界、验收、验证、交付形式和并行收益判断。Worker 只向 Principal 交接，不直接找 Reviewer。
 
-Reviewer 收到的不应只是“完成总结”，而应包括：
+任务可以跨会话执行；需要恢复时保存检查点，并重新核对契约、Git 状态、实际 Diff、相关设计和验证证据。检查点不能替代代码、测试、正式交付和审查记录。
 
-- 任务契约、起始/最终基线和实际 Diff。
-- 上游规则与实现映射。
-- 测试有效性风险、实际命令、退出码、环境和原始输出。
-- 未验证事项与需要重点反驳的假设。
+Reviewer 的审查包按顺序交付：
+
+1. **独立初审材料**：任务契约、上游设计、验收条件、起始/最终基线和实际 Diff；此时不提供实现交付说明、实现决策和已知问题清单。
+2. **证据核对材料**：实现交付包、测试报告与实际执行结果、必要决策、已知问题和限制；用于核对初审并形成正式结论。
+
+Principal 在交付时提示的风险不能限定审查范围。多个任务形成跨模块业务流程或系统功能时，另行安排 Integration Review。
 
 没有独立 Reviewer 时，任务按规范标记阻塞并升级人工；任何 Agent 不得用自我审查补齐形式字段。
 
